@@ -1,0 +1,16 @@
+{
+  "name": "Vibrato – guitare et chant",
+  "short_name": "Vibrato",
+  "description": "Travailler son vibrato : un modèle à écouter, une courbe en direct au micro et un bilan chiffré, niveau par niveau.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf8f5",
+  "theme_color": "#5b1a3a",
+  "icons": [
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibrato</title>
+<meta name="description" content="Travailler son vibrato à la guitare et au chant : un modèle à écouter, une courbe en direct au micro et un bilan chiffré, niveau par niveau.">
+<meta name="theme-color" content="#5b1a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<style>
+:root{color-scheme:light;--bg:#fbf8f5;--card:#fff;--ink:#1d1620;--mut:#665c6b;--line:#e6ded8;--band:#5b1a3a;--acc:#d9480f;--ok:#2b7a4b;--soft:#f3ede8;--zone:rgba(43,122,75,.13);--cur:#c2255c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151017;--card:#211a24;--ink:#f3eef5;--mut:#a99eb0;--line:#382c3d;--band:#2a0d1c;--acc:#ff8a4c;--ok:#6fd19a;--soft:#2a2130;--zone:rgba(111,209,154,.14);--cur:#ff6b9a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151017;--card:#211a24;--ink:#f3eef5;--mut:#a99eb0;--line:#382c3d;--band:#2a0d1c;--acc:#ff8a4c;--ok:#6fd19a;--soft:#2a2130;--zone:rgba(111,209,154,.14);--cur:#ff6b9a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--soft);font-weight:600}
+button.go{background:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+select,input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.grid{display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+.hid{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:16px 0 0}
+header h1{font-size:clamp(28px,6vw,40px)}
+header p{margin:2px 0 10px;color:#e7cfdc}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#e7cfdc;text-decoration:none;padding:11px 11px;font-weight:600;font-size:15px;border-radius:10px 10px 0 0}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{padding:18px 0 40px}
+section.v{display:none}section.v.on{display:block}
+footer{padding:10px 0 40px;font-size:13px}
+</style>
+<header><div class="wrap">
+ <h1>Vibrato</h1>
+ <p>Écouter le modèle, jouer, voir sa courbe, mesurer ses progrès</p>
+ <nav id="nav">
+  <a href="#exercices" data-v="exercices">Exercices</a>
+  <a href="#comprendre" data-v="comprendre">Comprendre</a>
+  <a href="#reglages" data-v="reglages">Réglages</a>
+  <a href="#partager" data-v="partager">Partager l'appli</a>
+ </nav>
+</div></header>
+
+<main class="wrap">
+<style>
+.top{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-bottom:12px}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:40px;background:none}.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.desc{font-size:17px;margin:0}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.params div{background:var(--soft);border-radius:10px;padding:8px 10px}
+.params b{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.staff{color:var(--ink)}.staff svg{width:100%;max-width:340px;height:auto}
+.lfo{font-size:13px}
+.libre{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.libre input[type=range]{width:100%;min-height:0;padding:0}
+#cv{width:100%;height:280px;display:block;border-radius:12px;background:var(--card);border:1px solid var(--line);touch-action:pan-y}
+.dots{display:flex;gap:10px;justify-content:center;height:22px;margin:8px 0}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}.dots i.one.on{background:var(--cur)}
+.res{display:grid;gap:8px}
+.crit{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center}
+.crit .b{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.crit .b i{display:block;height:100%;border-radius:6px}
+.crit small{grid-column:1/-1;color:var(--mut);margin-top:-4px}
+.score{font-size:44px;font-weight:800;line-height:1}
+.pass{background:var(--ok);color:#fff;border-radius:12px;padding:12px}
+@media(max-width:520px){.crit{grid-template-columns:minmax(0,1fr) 3em}.crit .b{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="v" id="v-exercices">
+ <div class="top">
+  <div class="card grid">
+   <div class="seg" id="inst"><button data-i="guitare">Guitare</button><button data-i="chant">Chant</button></div>
+   <label class="f">Niveau<select id="lvl"></select></label>
+   <p class="desc" id="desc"></p>
+   <div id="libre" class="libre hid">
+    <label class="f">Type<select id="lDir"></select></label>
+    <label class="f">Amplitude : <span id="lAv"></span><input type="range" id="lA" min="20" max="250" step="10" value="100"></label>
+    <label class="f">Oscillations par temps<select id="lN"><option value="1">1 (noires)</option><option value="2">2 (croches)</option><option value="3">3 (triolets)</option><option value="4">4 (doubles croches)</option></select></label>
+    <label class="f">Tempo : <span id="lTv"></span><input type="range" id="lT" min="40" max="140" step="2" value="60"></label>
+    <label class="f">Départ du vibrato<select id="lD"><option value="0">Tout de suite</option><option value="4">Après une mesure de son droit</option></select></label>
+   </div>
+  </div>
+  <div class="card grid">
+   <div class="params" id="params"></div>
+   <div class="staff" id="staff"></div>
+   <div class="row"><label class="f" style="flex:1">Note du modèle<select id="note"></select></label></div>
+   <div class="lfo mut" id="lfo"></div>
+  </div>
+ </div>
+ <div class="card grid">
+  <div class="row">
+   <button id="bListen">Écouter le modèle</button>
+   <button class="go" id="bTry">Essai au micro</button>
+   <button id="bWith">Jouer avec le modèle</button>
+   <button id="bStop" class="hid">Arrêter</button>
+  </div>
+  <div class="dots" id="dots"><i class="one"></i><i></i><i></i><i></i></div>
+  <canvas id="cv" aria-label="Courbe de hauteur : la note juste, la zone visée, le modèle et ta courbe"></canvas>
+  <p class="mut sm" id="msg" style="margin:0">Ligne noire : la note juste. Zone verte : la largeur visée. Pointillés : le modèle. Rouge : toi. Traits verticaux : les temps.</p>
+  <div id="res" class="res hid"></div>
+ </div>
+</section>
+
+<style>
+.txt{display:grid;gap:12px;max-width:760px}
+.txt h3{font-size:20px;margin-bottom:4px}.txt p{margin:4px 0}
+</style>
+<section class="v" id="v-comprendre"><div class="txt">
+ <div class="card"><h3>Trois réglages</h3><p><b>L'amplitude</b> : jusqu'où monte la note (un quart de ton, un demi-ton, un ton). <b>Le débit</b> : combien d'oscillations par temps, comme une figure de rythme (noires, croches, triolets, doubles croches, que l'on compte « 1 », « 1 ti », « 1 ti ti », « 1 ti ke ta »). <b>Le tempo</b> : la vitesse du métronome. Débit × tempo donne la vitesse réelle : 4 oscillations par temps à 72, c'est 4,8 oscillations par seconde, la vitesse d'un vibrato de rock ou de blues.</p></div>
+ <div class="card"><h3>Revenir à la note</h3><p>Le vibrato n'est pas une suite de poussées : c'est un balancier. À la guitare, on monte puis on <b>revient exactement à la note juste</b>, sans s'y arrêter, et on repart. Pense-le comme un retour, pas comme un départ : c'est ce qui le rend régulier et juste. Sur la courbe, le bas de chaque oscillation doit toucher la ligne noire, et former une pointe, pas un plateau.</p></div>
+ <div class="card"><h3>Guitare : poussé ou sur note bendée</h3><p>Sur une note normale, le vibrato <b>part de la note vers le haut</b> et y revient. Sur une note bendée, c'est l'inverse : la note juste est en haut, et on <b>relâche un peu puis on remonte</b>. Le sommet doit rester juste. En bas du manche, la phalange travaille ; en haut du manche, une petite rotation suffit, car la corde monte beaucoup plus vite : le même geste y donne une note bien plus haute.</p></div>
+ <div class="card"><h3>Chant : de part et d'autre de la note</h3><p>Le vibrato vocal oscille <b>autour</b> de la note, un peu au-dessus et un peu au-dessous. L'oreille entend le centre : si l'oscillation est déséquilibrée, la note paraît fausse. Un vibrato naturel tourne autour de 5 à 6 oscillations par seconde ; les niveaux lents servent à sentir et contrôler le mouvement avant de le laisser vivre.</p></div>
+ <div class="card"><h3>Le lien avec la MAO</h3><p>Le modèle est un synthé avec un <b>LFO sur la hauteur</b>, comme dans le Mini-synthé : la vitesse du LFO, synchronisée au tempo, c'est le débit ; sa profondeur, c'est l'amplitude ; un LFO unipolaire (de la note vers le haut) imite la guitare, un LFO bipolaire imite la voix. Les réglages équivalents sont affichés sous chaque exercice.</p></div>
+ <div class="card"><h3>Pour de bonnes mesures</h3><p>Un son clair, sans saturation ni effet de modulation. Le téléphone à un mètre de l'ampli, ou de la bouche pour le chant. Des écouteurs pour entendre le métronome et le modèle sans qu'ils passent dans le micro (sinon, choisis le métronome visuel dans Réglages). Garde la note tenue pendant tout l'essai.</p></div>
+ <div class="card"><h3>Ton micro</h3><p>Le son est analysé sur ton appareil, en direct. Rien n'est enregistré ni envoyé sur internet.</p></div>
+</div></section>
+
+<section class="v" id="v-reglages"><div class="grid" style="max-width:640px">
+ <div class="card grid">
+  <label class="f">Métronome<select id="rClick"><option value="son">Clics sonores</option><option value="visuel">Visuel seulement (sans écouteurs)</option></select></label>
+  <label class="f">À la guitare, le clic tombe<select id="rPh"><option value="haut">En haut de l'oscillation</option><option value="note">Sur le retour à la note</option></select></label>
+  <label class="f">Forme du modèle<select id="rShape"><option value="tri">Triangle (plus proche de la guitare)</option><option value="sin">Sinus (plus proche de la voix)</option></select></label>
+  <label class="f">Volume du modèle<input type="range" id="rVol" min="0" max="100" value="60" style="padding:0;min-height:0"></label>
+  <label class="f">Apparence<select id="rTheme"><option value="">Comme l'appareil</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
+ </div>
+ <div class="card grid">
+  <h2 style="font-size:20px">Contrôleur MIDI</h2>
+  <p class="mut sm" style="margin:0">Une pédale ou une touche MIDI lance et arrête l'essai, pour garder les mains sur l'instrument.</p>
+  <div class="row"><button id="mLearn">Apprendre : lancer / arrêter l'essai</button></div>
+  <p class="mut sm" id="mTxt" style="margin:0"></p>
+ </div>
+ <div class="card grid">
+  <h2 style="font-size:20px">Progression</h2>
+  <p class="mut sm" style="margin:0">Tes meilleurs scores sont gardés sur cet appareil.</p>
+  <div><button id="rReset">Effacer ma progression</button></div>
+ </div>
+</div></section>
+
+<style>.qr svg{width:220px;height:220px;background:#fff;padding:8px;border-radius:10px}</style>
+<section class="v" id="v-partager"><div class="grid" style="max-width:640px">
+ <div class="card grid"><h2 style="font-size:22px">Partager l'appli</h2><div class="qr" id="shQR"></div><input id="shLink" readonly><div class="row"><button id="shCopy">Copier le lien</button><span class="mut sm" id="shMsg"></span></div></div>
+ <div class="card grid"><h2 style="font-size:22px">Installer l'appli</h2><button class="go hid" id="install">Installer l'appli</button><p class="mut sm" style="margin:0">Sur iPhone ou iPad : bouton Partager du navigateur, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».</p></div>
+</div></section>
+</main>
+<footer class="wrap mut">© Mickael Le Van · tous droits réservés · <span id="appver">version 1</span> · Le son du micro est analysé sur ton appareil et n'est ni enregistré ni envoyé.</footer>
+
+<script src="lib/glyphes.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const APP_URL='https://mlevan8395.github.io/vibrato/';
+const NOMS=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const nomNote=m=>NOMS[((m%12)+12)%12]+(Math.floor(m/12)-2); // convention française : La3 = 440 Hz
+const DEB={1:'noires, « 1 »',2:'croches, « 1 ti »',3:'triolets, « 1 ti ti »',4:'doubles croches, « 1 ti ke ta »'};
+const amp=c=>c===50?'un quart de ton':c===100?'un demi-ton':c===200?'un ton':c===150?'trois quarts de ton':c+' cents';
+
+// ---------- niveaux ----------
+// a : amplitude totale en cents (100 = demi-ton) ; aa : une amplitude par mesure ; n : oscillations par temps
+// dir : up (de la note vers le haut), bend (note bendée, oscillation vers le bas), both (de part et d'autre : la voix)
+// delay : temps de son droit avant le vibrato
+const NIV={
+ guitare:[
+  {a:50,n:1,bpm:60,d:"Un quart de ton, une oscillation par temps : un geste lent et petit, qui revient toujours à la note."},
+  {a:100,n:1,bpm:60,d:"Un demi-ton, toujours lentement : monte jusqu'au demi-ton et redescends exactement sur la note."},
+  {a:200,n:1,bpm:60,d:"Un ton : la largeur des vibratos de rock les plus larges, à maîtriser lentement d'abord."},
+  {aa:[50,100,200,50],n:1,bpm:60,d:"Largeur imposée : quart de ton, demi-ton, ton, puis retour au quart de ton, une mesure chacun. Le plus dur : revenir à l'étroit."},
+  {a:100,n:2,bpm:60,d:"Deux oscillations par temps : le balancier commence à tourner, sans jamais s'arrêter sur la note."},
+  {a:50,n:2,bpm:72,d:"Plus étroit et un peu plus vite : un petit vibrato régulier."},
+  {aa:[50,100,200,50],n:2,bpm:60,d:"Largeur imposée à deux oscillations par temps."},
+  {a:100,n:3,bpm:60,d:"Trois oscillations par temps, en triolets : « 1 ti ti »."},
+  {a:100,n:2,bpm:90,d:"Deux oscillations par temps à 90 : 3 oscillations par seconde."},
+  {a:100,n:4,bpm:60,d:"Quatre oscillations par temps : 4 par seconde, on approche la vitesse réelle."},
+  {a:50,n:4,bpm:72,d:"Petit vibrato rapide : un quart de ton à 4,8 oscillations par seconde."},
+  {a:100,n:4,bpm:72,d:"La vitesse réelle d'un vibrato de blues ou de rock, sur un demi-ton."},
+  {a:200,n:4,bpm:66,d:"Le vibrato large et rapide : un ton à 4,4 oscillations par seconde. La largeur doit tenir jusqu'au bout."},
+  {a:100,n:4,bpm:72,delay:4,d:"Vibrato retardé : une mesure de note droite, puis le vibrato, comme en fin de phrase."},
+  {dir:'bend',bend:200,a:100,n:2,bpm:66,d:"Sur note bendée : bend d'un ton, puis vibrato vers le bas d'un demi-ton. Le sommet doit rester juste."},
+  {dir:'bend',bend:200,a:50,n:4,bpm:66,d:"Sur note bendée, à vitesse réelle : un quart de ton sous la note bendée."}
+ ],
+ chant:[
+  {dir:'both',a:100,n:1,bpm:60,d:"Une ondulation lente, un quart de ton de chaque côté de la note : sentir le mouvement autour du son juste."},
+  {dir:'both',a:100,n:2,bpm:60,d:"Deux ondulations par temps, bien centrées sur la note."},
+  {dir:'both',a:100,n:3,bpm:60,d:"Trois par temps, en triolets."},
+  {dir:'both',a:100,n:2,bpm:80,d:"Deux par temps à 80 : un peu moins de 3 par seconde."},
+  {dir:'both',a:100,n:4,bpm:60,d:"Quatre par temps : 4 par seconde."},
+  {dir:'both',a:100,n:4,bpm:75,d:"5 oscillations par seconde : la vitesse d'un vibrato vocal naturel."},
+  {dir:'both',a:60,n:4,bpm:80,d:"Un vibrato plus serré et un peu plus rapide, pour les styles où il doit rester discret."},
+  {dir:'both',a:100,n:4,bpm:75,delay:4,d:"Son droit pendant une mesure, puis le vibrato : le vibrato retardé des fins de phrase."},
+  {dir:'both',aa:[60,100,150,60],n:4,bpm:75,d:"Largeur variable : serré, moyen, large, puis de nouveau serré."}
+ ]};
+const DIRS={up:'Guitare : de la note vers le haut',bend:'Guitare : sur note bendée',both:'Chant : de part et d\'autre de la note'};
+
+// ---------- état ----------
+const KEY='vibrato-v1';
+let S={inst:'guitare',lvl:{guitare:0,chant:0},best:{},pass:{},note:{guitare:62,chant:57},click:'son',ph:'haut',shape:'tri',vol:60,theme:'',midi:'',libre:{dir:'up',a:100,n:2,bpm:60,delay:0}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const theme=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme};theme();
+function level(){const i=S.lvl[S.inst];if(i<0)return Object.assign({libre:1},S.libre);return Object.assign({dir:'up'},NIV[S.inst][i])}
+const P=L=>60/L.bpm;
+const BEATS=16,COUNT=4;
+const Wof=(L,b)=>L.aa?L.aa[Math.min(3,Math.max(0,Math.floor(b/4)))]:L.a;
+const vStart=L=>L.dir==='bend'?Math.max(1,L.delay||0):(L.delay||0);
+
+// forme du modèle, en cents par rapport à la note juste, au temps b (en temps de métronome)
+function shapeU(f){f=((f%1)+1)%1;return S.shape==='sin'?(1-Math.cos(2*Math.PI*f))/2:(f<.5?2*f:2-2*f)}
+function model(L,b){
+ const vs=vStart(L);
+ if(L.dir==='bend'){if(b<.25)return -L.bend;if(b<.75)return -L.bend*(1-(b-.25)/.5);}
+ if(b<vs)return 0;
+ const W=Wof(L,b);
+ if(L.dir==='both'){const f=(b-vs)*L.n;return W/2*(S.shape==='sin'?Math.sin(2*Math.PI*f):(()=>{const g=((f%1)+1)%1;return g<.25?4*g:g<.75?2-4*g:4*g-4})())}
+ // guitare : au départ, on part de la note ; si le clic tombe en haut, la première montée dure une demi-oscillation de plus
+ // si le clic tombe en haut : la première montée dure une oscillation entière, pour arriver en haut pile sur le temps
+ let f=(b-vs)*L.n;if(S.ph==='haut'&&L.dir==='up'){if(f<1)return W*shapeU(f/2);f=f-.5}
+ const u=shapeU(f);return L.dir==='bend'?-W*u:W*u;
+}
+
+// ---------- interface ----------
+function fillLevels(){
+ const L=NIV[S.inst];
+ $('lvl').innerHTML=L.map((x,i)=>`<option value="${i}">Niveau ${i+1}${S.pass[S.inst+i]?' (réussi)':''}</option>`).join('')+'<option value="-1">Réglage libre</option>';
+ $('lvl').value=S.lvl[S.inst];
+ $('note').innerHTML=Array.from({length:S.inst==='chant'?28:31},(_,k)=>(S.inst==='chant'?45:52)+k).map(m=>`<option value="${m}">${nomNote(m)}</option>`).join('');
+ $('note').value=S.note[S.inst];
+ $('lDir').innerHTML=Object.entries(DIRS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ document.querySelectorAll('#inst button').forEach(b=>b.classList.toggle('on',b.dataset.i===S.inst));
+}
+function render(){
+ const L=level(),p=P(L),hz=L.n/p;
+ $('libre').classList.toggle('hid',!L.libre);
+ if(L.libre){$('lDir').value=L.dir;$('lA').value=L.a;$('lAv').textContent=amp(+L.a);$('lN').value=L.n;$('lT').value=L.bpm;$('lTv').textContent=L.bpm;$('lD').value=L.delay||0}
+ const best=L.libre?null:S.best[S.inst+S.lvl[S.inst]];
+ $('desc').textContent=L.libre?'Choisis toi-même l\'amplitude, le débit et le tempo.':L.d+(best!=null?` Meilleur score : ${best}/100.`:'');
+ const ampTxt=L.aa?L.aa.map(c=>amp(c)).join(', puis '):L.dir==='both'?`${amp(L.a/2)} de chaque côté`:amp(L.a);
+ $('params').innerHTML=`<div><b>Amplitude</b>${esc(ampTxt)}</div><div><b>Débit</b>${L.n} par temps (${DEB[L.n]})</div><div><b>Tempo</b>${L.bpm} · soit ${hz.toFixed(1).replace('.',',')} oscillation${hz>=2?'s':''} par seconde</div>`;
+ $('lfo').textContent=`Réglage LFO équivalent : forme ${S.shape==='sin'?'sinus':'triangle'}, vitesse ${L.n} par temps (${hz.toFixed(2).replace('.',',')} Hz à ${L.bpm}), profondeur ${L.aa?Math.max(...L.aa):L.a} cents, ${L.dir==='both'?'bipolaire':'unipolaire'}${L.dir==='bend'?' vers le bas':''}.`;
+ $('staff').innerHTML=staffSVG(L,+S.note[S.inst]);
+ drawStatic();
+}
+
+// portée : la note juste et la limite de l'oscillation (FM)
+function staffSVG(L,m){
+ const gtr=S.inst==='guitare';const wm=gtr||m<60?m+12:m;// guitare et voix grave : écrites une octave au-dessus (clé de Sol « 8 »)
+ const octave8=gtr||m<60;
+ const W=L.aa?Math.max(...L.aa):L.a,dir=L.dir;
+ const notes=[];// [midi écrit, quart de ton ?, étiquette]
+ if(dir==='up'){notes.push([wm,0,'la note']);notes.push([wm+Math.floor(W/100),W%100?1:0,'le sommet'])}
+ else if(dir==='bend'){notes.push([wm-2,0,'avant le bend']);notes.push([wm,0,'note bendée']);notes.push([wm-Math.ceil(W/100),W%100?1:0,'le bas'])}
+ else{notes.push([wm,0,'la note'])}
+ const STEP=[0,0,1,1,2,3,3,4,4,5,5,6],SH=[0,1,0,1,0,0,1,0,1,0,1,0];
+ const pos=mm=>Math.floor(mm/12)*7+STEP[((mm%12)+12)%12];// rang diatonique (Do0 = 0)
+ const BOT=Math.floor(64/12)*7+2;// Mi de la 1re ligne (écrit)
+ const top=40,SP=10,yP=p=>top+40-(p-(BOT+12*0)-0)*SP/2;
+ const o=[];for(let l=0;l<5;l++)o.push(`<line x1="6" y1="${top+l*SP}" x2="330" y2="${top+l*SP}" stroke="currentColor"/>`);
+ o.push(glyph('treble',10,top+31,40));if(octave8)o.push(`<text x="20" y="${top+54}" font-size="9" font-family="Georgia,serif" fill="currentColor">8</text>`);
+ notes.forEach(([mm,q,lab],k)=>{const x=95+k*85,p=pos(mm),y=yP(p);
+  for(let s=BOT-2;s>=p;s-=2)o.push(`<line x1="${x-12}" y1="${yP(s)}" x2="${x+12}" y2="${yP(s)}" stroke="currentColor"/>`);
+  for(let s=BOT+10;s<=p;s+=2)o.push(`<line x1="${x-12}" y1="${yP(s)}" x2="${x+12}" y2="${yP(s)}" stroke="currentColor"/>`);
+  if(SH[((mm%12)+12)%12]&&!q)o.push(glyph('sharp',x-26,y+5,15));
+  if(q){// demi-dièse (quart de ton) : une seule barre verticale ; trois quarts : dièse + demi-dièse
+   const sharpBase=SH[((mm%12)+12)%12];
+   o.push(`<g stroke="currentColor" stroke-width="2.2"><line x1="${x-20}" y1="${y-11}" x2="${x-20}" y2="${y+11}"/></g><g stroke="currentColor" stroke-width="3.6"><line x1="${x-25}" y1="${y-1}" x2="${x-15}" y2="${y-4}"/><line x1="${x-25}" y1="${y+6}" x2="${x-15}" y2="${y+3}"/></g>`);
+   if(sharpBase)o.push(glyph('sharp',x-42,y+5,15));}
+  o.push(`<ellipse cx="${x}" cy="${y}" rx="6.6" ry="4.9" transform="rotate(-20 ${x} ${y})" fill="none" stroke="currentColor" stroke-width="2"/>`);
+  o.push(`<text x="${x}" y="${top+76}" font-size="12" text-anchor="middle" fill="currentColor">${esc(lab)}</text>`);
+  o.push(`<text x="${x}" y="${top+92}" font-size="12" text-anchor="middle" fill="currentColor" opacity=".7">${esc(nomEcrit(mm,q,octave8))}</text>`);});
+ return `<svg viewBox="0 0 340 140" role="img" aria-label="La note et la limite de l'oscillation sur la portée">${o.join('')}</svg>`;
+}
+function nomEcrit(mw,q,o8){const m=o8?mw-12:mw;return nomNote(m)+(q?' + ¼ de ton':'')}
+function glyph(n,x,y,s){const g=GLYPH[n],k=s/g.upm;return `<path d="${g.d}" transform="translate(${x} ${y}) scale(${k} ${-k})" fill="currentColor"/>`}
+
+// ---------- audio ----------
+let ac=null,mic=null,an=null,buf=null;
+function actx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});if(ac.state==='suspended')ac.resume();return ac}
+function click(t,acc){if(S.click!=='son')return;const a=actx(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.06)}
+let modelNodes=[];
+function playModel(t0,L,beats){
+ const a=actx(),p=P(L),f0=440*2**((S.note[S.inst]-69)/12);
+ const o=a.createOscillator(),o2=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();
+ o.type='sawtooth';o2.type='triangle';o.frequency.value=f0;o2.frequency.value=f0;fl.type='lowpass';fl.frequency.value=S.inst==='chant'?1400:2200;fl.Q.value=1.2;
+ const vol=S.vol/100*.22;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.03);g.gain.setValueAtTime(vol,t0+beats*p-.08);g.gain.exponentialRampToValueAtTime(.0001,t0+beats*p);
+ const N=Math.ceil(beats*p*200),curve=new Float32Array(N);for(let i=0;i<N;i++)curve[i]=model(L,i/200/p);
+ o.detune.setValueCurveAtTime(curve,t0,beats*p);o2.detune.setValueCurveAtTime(curve,t0,beats*p);
+ o.connect(fl);o2.connect(fl);fl.connect(g).connect(a.destination);o.start(t0);o2.start(t0);o.stop(t0+beats*p+.05);o2.stop(t0+beats*p+.05);
+ modelNodes.push(o,o2);
+}
+async function openMic(){
+ if(an)return true;
+ try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){msg("Je n'ai pas accès au micro. Autorise-le dans le navigateur (icône à gauche de l'adresse), puis réessaie.");return false}
+ const a=actx(),src=a.createMediaStreamSource(mic);an=a.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);return true;
+}
+// détection de hauteur (YIN)
+// Fenêtre courte, calée sur la hauteur précédente : quelques périodes seulement, pour ne pas lisser le vibrato.
+const yd=new Float32Array(1100);
+function yin(x,sr,end,fp){
+ let tmin,tmax,W;
+ if(fp){tmin=Math.max(2,Math.floor(sr/(fp*1.5)));tmax=Math.ceil(sr/(fp/1.5));W=Math.min(1024,Math.max(256,Math.ceil(2.2*sr/fp)))}
+ else{tmin=Math.floor(sr/1300);tmax=Math.min(1000,Math.floor(sr/65));W=1024}
+ const s0=end-W-tmax;if(s0<0)return {f:0,c:0};
+ let rms=0;for(let i=s0;i<end;i++)rms+=x[i]*x[i];rms=Math.sqrt(rms/(end-s0));if(rms<.006)return {f:0,c:0};
+ let run=0;yd[0]=1;
+ for(let t=1;t<=tmax;t++){let s=0;for(let i=s0;i<s0+W;i++){const d=x[i]-x[i+t];s+=d*d}run+=s;yd[t]=s*t/(run||1)}
+ let t=tmin;for(;t<tmax;t++)if(yd[t]<.15){while(t+1<tmax&&yd[t+1]<yd[t])t++;break}
+ if(t>=tmax)return {f:0,c:0};
+ const a=yd[t-1],b=yd[t],c=yd[t+1],den=a-2*b+c,sh=den?(a-c)/(2*den):0;
+ return {f:sr/(t+sh),c:(end-s0)/2};// c : centre de la fenêtre, en échantillons avant la fin
+}
+let fPrev=0;
+
+// ---------- essai ----------
+let state='',T0=0,raf=0,track=[],stopT=0,timers=[];
+function msg(t){$('msg').textContent=t}
+function stopAll(){state='';cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];modelNodes.forEach(n=>{try{n.stop()}catch(e){}});modelNodes=[];setBtns();dots(-1)}
+function setBtns(){const busy=!!state;$('bStop').classList.toggle('hid',!busy);['bListen','bTry','bWith'].forEach(id=>$(id).disabled=busy);$('lvl').disabled=busy;$('note').disabled=busy}
+function dots(i){document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}
+function schedBeats(t0,n,first){const a=actx(),p=P(level());for(let k=0;k<n;k++){const t=t0+k*p;click(t,(k+first)%4===0);timers.push(setTimeout(()=>dots((k+first)%4),Math.max(0,(t-a.currentTime)*1000)))}}
+async function start(kind){
+ const L=level();if(kind!=='listen'&&!(await openMic()))return;
+ const a=actx(),p=P(L);stopAll();state=kind;setBtns();$('res').classList.add('hid');
+ msg(kind==='listen'?'Écoute le modèle.':'Une mesure pour rien, puis tiens la note jusqu\'à la fin de la 4e mesure.');
+ const c0=a.currentTime+.15;T0=c0+COUNT*p;stopT=T0+BEATS*p;
+ schedBeats(c0,COUNT+BEATS,0);
+ if(kind!=='try')playModel(T0,L,BEATS);
+ track=[];drawStatic();
+ const loop=()=>{if(!state)return;const now=a.currentTime;
+  if(an&&kind!=='listen'&&now>=T0-.05){an.getFloatTimeDomainData(buf);const sr=a.sampleRate,N=buf.length;
+   // trois mesures par image, décalées de 5 ms environ : une courbe plus fine
+   for(const back of [512,256,0]){let r=yin(buf,sr,N-back,fPrev);if(!r.f&&fPrev)r=yin(buf,sr,N-back,0);fPrev=r.f||0;
+    const tt=now-T0-(back+r.c)/sr;if(tt>=-.05&&tt<=BEATS*p&&(!track.length||tt>track[track.length-1][0]))track.push([tt,r.f?1200*Math.log2(r.f/440)+6900:NaN])}}
+  drawLive(L);
+  if(now>=stopT+.05){finish(kind);return}raf=requestAnimationFrame(loop)};
+ raf=requestAnimationFrame(loop);
+}
+function finish(kind){const L=level();state='';cancelAnimationFrame(raf);setBtns();dots(-1);
+ if(kind==='listen'){msg('À toi : lance un essai au micro.');return}
+ const r=analyse(L);drawLive(L,r);showRes(L,r);}
+$('bListen').onclick=()=>start('listen');$('bTry').onclick=()=>start('try');$('bWith').onclick=()=>start('with');
+$('bStop').onclick=()=>{stopAll();msg('Essai arrêté.')};
+
+// ---------- analyse ----------
+// track : [temps depuis le 1er temps (s), hauteur en cents absolus (6900 = La3)]
+function refOf(L,vals){const s=vals.filter(v=>!isNaN(v)).sort((a,b)=>a-b);if(s.length<10)return NaN;const q=x=>s[Math.min(s.length-1,Math.floor(x*s.length))];
+ const v=L.dir==='up'?q(.08):L.dir==='bend'?q(.92):q(.5);return Math.round(v/100)*100}
+function analyse(L){
+ const p=P(L),vs=vStart(L),t1=(vs+.5)*p;
+ const pts=track.filter(x=>x[0]>=t1&&!isNaN(x[1]));
+ if(pts.length<20)return {err:"Je n'ai presque rien entendu. Joue plus fort ou rapproche le téléphone, avec un son clair, et tiens la note jusqu'au bout."};
+ // nettoyage : sauts d'octave et valeurs isolées
+ const med=pts.map(x=>x[1]).sort((a,b)=>a-b)[pts.length>>1];
+ let P2=pts.filter(x=>Math.abs(x[1]-med)<450);
+ const ref=refOf(L,P2.map(x=>x[1]));
+ // rééchantillonnage régulier (100 par seconde) avec interpolation des petits trous, puis léger lissage
+ const dt=.005,T=[],C=[];let j=0;
+ for(let t=P2[0][0];t<=P2[P2.length-1][0];t+=dt){while(j<P2.length-2&&P2[j+1][0]<t)j++;const A=P2[j],B=P2[j+1];if(!B)break;if(B[0]-A[0]>.12){T.push(t);C.push(NaN);continue}const w=(t-A[0])/Math.max(1e-6,B[0]-A[0]);T.push(t);C.push(A[1]+(B[1]-A[1])*Math.min(1,Math.max(0,w))-ref)}
+ const Cs=C.map((v,i)=>{const a=C[i-1],b=C[i+1];if(a===undefined||b===undefined||isNaN(a)||isNaN(b)||isNaN(v))return v;return Math.abs(v-a)>40&&Math.abs(v-b)>40?(a+b)/2:v});// on enlève seulement les points isolés, sans aplatir les sommets
+ const per=p/L.n,minD=Math.max(3,Math.round(per*.5/dt)),Wt=L.aa?Math.min(...L.aa):L.a,prom=Math.max(10,Wt*.3);
+ const ext=(sgn)=>{const out=[];for(let i=1;i<Cs.length-1;i++){const v=sgn*Cs[i];if(isNaN(v))continue;let ok=true;for(let k=Math.max(0,i-minD);k<=Math.min(Cs.length-1,i+minD);k++){if(k!==i&&(sgn*Cs[k]>v||(k<i&&sgn*Cs[k]===v))){ok=false;break}}if(!ok)continue;
+  let lo1=v,lo2=v;for(let k=i;k>=Math.max(0,i-minD*2);k--)if(!isNaN(Cs[k]))lo1=Math.min(lo1,sgn*Cs[k]);for(let k=i;k<=Math.min(Cs.length-1,i+minD*2);k++)if(!isNaN(Cs[k]))lo2=Math.min(lo2,sgn*Cs[k]);
+  if(v-Math.max(lo1,lo2)>=prom)out.push(i)}return out};
+ const pk=ext(1),tr=ext(-1);
+ if(pk.length<3)return {err:"Je n'ai pas trouvé d'oscillations régulières. Vérifie que la note tient jusqu'au bout et que le vibrato est assez large pour ce niveau."};
+ const tp=pk.map(i=>T[i]),pers=tp.slice(1).map((t,i)=>t-tp[i]);
+ const osc=(pk.length-1)/((tp[tp.length-1]-tp[0])/p),hz=osc/p;
+ const mean=a=>a.reduce((s,x)=>s+x,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+ const cv=sd(pers)/mean(pers);
+ // largeur de chaque oscillation : sommet moins la moyenne des creux voisins
+ const wid=[],wt=[];pk.forEach(i=>{const l=tr.filter(k=>k<i).pop(),r=tr.find(k=>k>i),nb=[l,r].filter(k=>k!==undefined).map(k=>Cs[k]);if(nb.length){wid.push(Cs[i]-mean(nb));wt.push(Wof(L,T[i]/p))}});
+ const ratios=wid.map((w,i)=>w/wt[i]);const wm=mean(wid),wr=mean(ratios),wcv=sd(wid)/(wm||1);
+ // juste : guitare poussée = les creux touchent la note ; note bendée = les sommets ; voix = le centre
+ const off=L.dir==='up'?mean(tr.map(k=>Cs[k])):L.dir==='bend'?mean(pk.map(k=>Cs[k])):mean(Cs.filter(v=>!isNaN(v)));
+ // arrêts sur la note : part de chaque oscillation passée tout près du creux
+ let stops=null;if(L.dir==='up'){const fr=[];for(let q=0;q<tr.length;q++){const k=tr[q],lvl=Cs[k],a0=pk.filter(i=>i<k).pop(),b0=pk.find(i=>i>k);if(a0===undefined||b0===undefined)continue;let n=0;for(let i=a0;i<=b0;i++)if(Math.abs(Cs[i]-lvl)<12)n++;fr.push(n/(b0-a0+1)-12/Math.max(30,(Cs[a0]+Cs[b0])/2-lvl))}if(fr.length)stops=Math.max(0,mean(fr))}
+ // calage : les sommets tombent-ils toujours au même endroit du temps ?
+ let re=0,im=0;tp.forEach(t=>{const ph=2*Math.PI*((t/p*L.n)%1);re+=Math.cos(ph);im+=Math.sin(ph)});const R=Math.hypot(re,im)/tp.length;
+ const sc=x=>Math.round(100*Math.max(0,Math.min(1,x)));
+ const crit=[
+  {k:'Débit',v:`${osc.toFixed(1).replace('.',',')} par temps (visé : ${L.n})`,s:sc(1-Math.abs(osc/L.n-1)/.35),
+   tip:osc<L.n?'Tu oscilles trop lentement : le mouvement est peut-être trop large ou trop crispé. Fais un geste plus petit.':'Tu oscilles trop vite : calme le geste et cale le sommet sur les subdivisions.'},
+  {k:'Régularité',v:`écart d'une oscillation à l'autre : ${Math.round(cv*100)} %`,s:sc(1-cv/.3),tip:'Les oscillations n\'ont pas toutes la même durée : compte les subdivisions à voix basse (« 1 ti ke ta »).'},
+  {k:'Largeur',v:`${Math.round(wm)} cents en moyenne (visé : ${L.aa?L.aa.join(', '):Wt})`,s:sc(1-Math.abs(wr-1)/.6),tip:wr>1?'Le vibrato est trop large : fais un geste plus petit, surtout en haut du manche.':'Le vibrato est trop étroit : va chercher le haut de l\'oscillation.'},
+  {k:'Largeur stable',v:`variation : ${Math.round(wcv*100)} %`,s:sc(1-wcv/.45),tip:'La largeur change en cours de note : garde la même amplitude jusqu\'à la dernière oscillation.'},
+  {k:L.dir==='both'?'Centrage':L.dir==='bend'?'Sommet juste':'Retour à la note',v:L.dir==='both'?`centre à ${Math.round(off)} cents de la note`:L.dir==='bend'?`sommets à ${Math.round(off)} cents de la note bendée`:`creux à ${Math.round(off)} cents de la note`,s:sc(1-Math.abs(off)/40),
+   tip:L.dir==='both'?'L\'oscillation n\'est pas centrée : la note paraît trop haute ou trop basse. Écoute le centre.':L.dir==='bend'?'Le sommet n\'est pas juste : la note bendée doit être exacte, c\'est elle que l\'oreille entend.':'Tu ne reviens pas jusqu\'à la note : pense le vibrato comme un retour à la note.'},
+  {k:'Calage sur le tempo',v:`${Math.round(R*100)} %`,s:sc((R-.2)/.65),tip:'Les sommets ne tombent pas toujours au même endroit du temps : écoute le clic et cale le balancier dessus.'}];
+ if(stops!=null)crit.splice(5,0,{k:'Sans arrêt sur la note',v:`${Math.round(stops*100)} % de temps en trop`,s:sc(1-stops/.3),tip:'Tu restes collé à la note avant de repartir : touche-la et remonte aussitôt, comme un balancier.'});
+ const tot=Math.round(mean(crit.map(c=>c.s)));
+ return {crit,tot,ok:tot>=75&&crit.every(c=>c.s>=55),ref,T,Cs,hz};
+}
+function showRes(L,r){
+ const el=$('res');el.classList.remove('hid');
+ if(r.err){el.innerHTML=`<p style="margin:0">${esc(r.err)}</p>`;msg('');return}
+ const key=S.inst+S.lvl[S.inst];if(!L.libre){if(S.best[key]==null||r.tot>S.best[key])S.best[key]=r.tot;if(r.ok)S.pass[key]=true;save();const v=$('lvl').value;fillLevels();$('lvl').value=v}
+ const weak=r.crit.slice().sort((a,b)=>a.s-b.s)[0];
+ const col=s=>s>=75?'var(--ok)':s>=55?'#e0a400':'var(--acc)';
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><div><div class="score">${r.tot}<span style="font-size:20px">/100</span></div><div class="mut sm">Note juste détectée : ${esc(nomNote(Math.round(r.ref/100)))} · ${r.hz.toFixed(1).replace('.',',')} oscillations par seconde</div></div>
+ ${r.ok&&!L.libre&&S.lvl[S.inst]<NIV[S.inst].length-1?'<button class="go" id="bNext">Niveau suivant</button>':''}</div>
+ ${r.ok?'<div class="pass">Niveau réussi. Refais-le une fois pour confirmer, puis passe au suivant.</div>':`<div class="card" style="background:var(--soft);border:0"><b>À travailler en priorité : ${esc(weak.k.toLowerCase())}.</b> ${esc(weak.tip)}</div>`}
+ ${r.crit.map(c=>`<div class="crit"><span><b>${esc(c.k)}</b></span><div class="b"><i style="width:${c.s}%;background:${col(c.s)}"></i></div><span><b>${c.s}</b></span><small>${esc(c.v)}</small></div>`).join('')}`;
+ const n=$('bNext');if(n)n.onclick=()=>{S.lvl[S.inst]++;save();fillLevels();render();$('res').classList.add('hid');window.scrollTo({top:0,behavior:'smooth'})};
+ msg('Ligne noire : la note juste. Zone verte : la largeur visée. Pointillés : le modèle. Rouge : toi.');
+}
+
+// ---------- dessin ----------
+const cv=$('cv');let ctx2=cv.getContext('2d'),CW=0,CH=0;
+function sizeCv(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=Math.round(CW*d);cv.height=Math.round(CH*d);ctx2.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(()=>{sizeCv();drawStatic()}).observe(cv);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function frame(L){
+ const p=P(L),Wmax=L.aa?Math.max(...L.aa):L.a;
+ const lo=L.dir==='up'?-70:L.dir==='bend'?-(Wmax+90):-(Wmax/2+80),hi=L.dir==='up'?Wmax+90:L.dir==='bend'?70:Wmax/2+80;
+ const X=b=>34+(CW-44)*b/BEATS,Y=c=>8+(CH-30)*(hi-c)/(hi-lo);return {p,X,Y,lo,hi};
+}
+function drawStatic(){if(!CW)sizeCv();drawLive(level())}
+function drawLive(L,r){
+ const g=ctx2,{p,X,Y,lo,hi}=frame(L);g.clearRect(0,0,CW,CH);
+ const ink=css('--ink'),mut=css('--mut'),line=css('--line'),zone=css('--zone'),cur=css('--cur');
+ // zone visée, mesure par mesure
+ for(let m=0;m<4;m++){const W=Wof(L,m*4+.1);let a,b;if(L.dir==='up'){a=0;b=W}else if(L.dir==='bend'){a=-W;b=0}else{a=-W/2;b=W/2}
+  const x0=Math.max(X(m*4),X(Math.min(vStart(L),m*4+4)));g.fillStyle=zone;g.fillRect(x0,Y(b),X(m*4+4)-x0,Y(a)-Y(b))}
+ // temps et mesures
+ g.font='11px system-ui';g.fillStyle=mut;g.textAlign='center';
+ for(let k=0;k<=BEATS;k++){g.strokeStyle=line;g.lineWidth=k%4?1:2;g.beginPath();g.moveTo(X(k),6);g.lineTo(X(k),CH-20);g.stroke();if(k<BEATS&&k%4===0)g.fillText('mes. '+(k/4+1),X(k+2),CH-6)}
+ // graduations
+ g.textAlign='right';[-200,-100,0,100,200].forEach(c=>{if(c<lo||c>hi)return;g.fillStyle=mut;g.fillText(c===0?'note':(c>0?'+':'−')+(c===100||c===-100?'½':'1')+' t',30,Y(c)+4);if(c){g.strokeStyle=line;g.setLineDash([2,4]);g.beginPath();g.moveTo(34,Y(c));g.lineTo(CW-10,Y(c));g.stroke();g.setLineDash([])}});
+ g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(34,Y(0));g.lineTo(CW-10,Y(0));g.stroke();
+ // modèle
+ g.strokeStyle=mut;g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();for(let i=0;i<=600;i++){const b=i/600*BEATS,c=Math.max(lo,Math.min(hi,model(L,b)));i?g.lineTo(X(b),Y(c)):g.moveTo(X(b),Y(c))}g.stroke();g.setLineDash([]);
+ // toi
+ if(track.length){let ref=r&&r.ref;if(!ref){const vals=track.map(x=>x[1]).filter(v=>!isNaN(v));ref=refOf(L,vals.slice(-150))}
+  if(!isNaN(ref)){g.strokeStyle=cur;g.lineWidth=2.4;g.beginPath();let pen=false,last=null;
+   for(const [t,v] of track){if(isNaN(v)||Math.abs(v-ref)>600||(last&&t-last>.12)){pen=false;last=null;continue}const c=Math.max(lo,Math.min(hi,v-ref));pen?g.lineTo(X(t/p),Y(c)):g.moveTo(X(t/p),Y(c));pen=true;last=t}g.stroke()}}
+}
+
+// ---------- contrôles ----------
+document.querySelectorAll('#inst button').forEach(b=>b.onclick=()=>{if(state)return;S.inst=b.dataset.i;save();fillLevels();render();$('res').classList.add('hid');track=[];drawStatic()});
+$('lvl').onchange=()=>{S.lvl[S.inst]=+$('lvl').value;save();track=[];$('res').classList.add('hid');render()};
+$('note').onchange=()=>{S.note[S.inst]=+$('note').value;save();render()};
+const lib=()=>{S.libre={dir:$('lDir').value,a:+$('lA').value,n:+$('lN').value,bpm:+$('lT').value,delay:+$('lD').value,bend:200};save();render()};
+['lDir','lA','lN','lT','lD'].forEach(id=>$(id).oninput=lib);
+$('rClick').onchange=()=>{S.click=$('rClick').value;save()};$('rPh').onchange=()=>{S.ph=$('rPh').value;save();render()};
+$('rShape').onchange=()=>{S.shape=$('rShape').value;save();render()};$('rVol').oninput=()=>{S.vol=+$('rVol').value;save()};
+$('rTheme').onchange=()=>{S.theme=$('rTheme').value;save();theme();drawStatic()};
+$('rReset').onclick=()=>{S.best={};S.pass={};save();fillLevels();render()};
+function rReglages(){$('rClick').value=S.click;$('rPh').value=S.ph;$('rShape').value=S.shape;$('rVol').value=S.vol;$('rTheme').value=S.theme;$('mTxt').textContent=S.midi?'Commande assignée.':'Aucune commande assignée.'}
+
+// MIDI
+let learn=false,midiOn=false;
+function onMidi(e){const d=e.data,ty=d[0]&0xf0;if(!((ty===0x90&&d[2]>0)||(ty===0xb0&&d[2]>63)))return;const k=ty+':'+d[1];
+ if(learn){S.midi=k;save();learn=false;$('mTxt').textContent='Commande assignée.';return}
+ if(k===S.midi){state?($('bStop').click()):start('try')}}
+async function midi(){if(midiOn)return;try{const m=await navigator.requestMIDIAccess();midiOn=true;const h=()=>{for(const i of m.inputs.values())i.onmidimessage=onMidi};h();m.onstatechange=h}catch(e){$('mTxt').textContent='Le MIDI n\'est pas disponible dans ce navigateur (Chrome ou Edge, pas sur iPhone ni iPad).'}}
+$('mLearn').onclick=()=>{learn=true;$('mTxt').textContent='Appuie sur la touche ou la pédale à assigner…';midi()};
+if(S.midi&&navigator.requestMIDIAccess)midi();
+
+// partage et installation
+let qrL=null;const loadQR=()=>qrL||(qrL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/qrcode.js';s.onload=()=>ok(window.qrcode);s.onerror=ko;document.head.appendChild(s)}));
+async function rPartager(){$('shLink').value=APP_URL;try{const q=(await loadQR())(0,'L');q.addData(APP_URL,'Byte');q.make();$('shQR').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){$('shQR').textContent='QR code indisponible : copie le lien.'}}
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(APP_URL);$('shMsg').textContent='Lien copié.'}catch(e){$('shLink').select()}};
+let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').classList.remove('hid')});
+$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').classList.add('hid')};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// navigation
+const VIEWS=['exercices','comprendre','reglages','partager'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'exercices';if(v!=='exercices'&&state)stopAll();
+ document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v==='exercices'){sizeCv();render()}if(v==='reglages')rReglages();if(v==='partager')rPartager()}
+addEventListener('hashchange',route);
+fillLevels();route();
+}
+</script>
+</body>
+</html>

@@ -105,12 +105,13 @@ footer{padding:10px 0 40px;font-size:13px}
   <div class="row">
    <button id="bListen">Écouter le modèle</button>
    <button class="go" id="bTry">Essai au micro</button>
+   <button id="bTour">À tour de rôle</button>
    <button id="bWith">Jouer avec le modèle</button>
    <button id="bStop" class="hid">Arrêter</button>
   </div>
   <div class="dots" id="dots"><i class="one"></i><i></i><i></i><i></i></div>
   <canvas id="cv" aria-label="Courbe de hauteur : la note juste, la zone visée, le modèle et ta courbe"></canvas>
-  <p class="mut sm" id="msg" style="margin:0">Ligne noire : la note juste. Zone verte : la largeur visée. Pointillés : le modèle. Rouge : toi. Traits verticaux : les temps.</p>
+  <p class="mut sm" id="msg" style="margin:0">Ligne noire : la note juste. Zone verte : la largeur visée. Pointillés : le modèle. Rouge : toi. Traits verticaux : les temps. Sans écouteurs, choisis « À tour de rôle » : le micro entendrait le synthé.</p>
   <div id="res" class="res hid"></div>
  </div>
 </section>
@@ -131,6 +132,8 @@ footer{padding:10px 0 40px;font-size:13px}
 
 <section class="v" id="v-reglages"><div class="grid" style="max-width:640px">
  <div class="card grid">
+  <label class="row" style="font-weight:600"><input type="checkbox" id="rCasque" style="width:22px;height:22px;min-height:0"> J'utilise des écouteurs</label>
+  <p class="mut sm" style="margin:-6px 0 0">Sans écouteurs, le micro entend le synthé : « Jouer avec le modèle » est alors désactivé. Utilise « À tour de rôle » : le modèle joue une mesure, toi la suivante, et seules tes mesures sont analysées.</p>
   <label class="f">Métronome<select id="rClick"><option value="son">Clics sonores</option><option value="visuel">Visuel seulement (sans écouteurs)</option></select></label>
   <label class="f">À la guitare, le clic tombe<select id="rPh"><option value="haut">En haut de l'oscillation</option><option value="note">Sur le retour à la note</option></select></label>
   <label class="f">Forme du modèle<select id="rShape"><option value="tri">Triangle (plus proche de la guitare)</option><option value="sin">Sinus (plus proche de la voix)</option></select></label>
@@ -156,7 +159,7 @@ footer{padding:10px 0 40px;font-size:13px}
  <div class="card grid"><h2 style="font-size:22px">Installer l'appli</h2><button class="go hid" id="install">Installer l'appli</button><p class="mut sm" style="margin:0">Sur iPhone ou iPad : bouton Partager du navigateur, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».</p></div>
 </div></section>
 </main>
-<footer class="wrap mut">© Mickael Le Van · tous droits réservés · <span id="appver">version 1</span> · Le son du micro est analysé sur ton appareil et n'est ni enregistré ni envoyé.</footer>
+<footer class="wrap mut">© Mickael Le Van · tous droits réservés · <span id="appver">version 2</span> · Le son du micro est analysé sur ton appareil et n'est ni enregistré ni envoyé.</footer>
 
 <script src="lib/glyphes.js"></script>
 <script>
@@ -207,7 +210,7 @@ const DIRS={up:'Guitare : de la note vers le haut',bend:'Guitare : sur note bend
 
 // ---------- état ----------
 const KEY='vibrato-v1';
-let S={inst:'guitare',lvl:{guitare:0,chant:0},best:{},pass:{},note:{guitare:62,chant:57},click:'son',ph:'haut',shape:'tri',vol:60,theme:'',midi:'',libre:{dir:'up',a:100,n:2,bpm:60,delay:0}};
+let S={inst:'guitare',lvl:{guitare:0,chant:0},best:{},pass:{},casque:false,note:{guitare:62,chant:57},click:'son',ph:'haut',shape:'tri',vol:60,theme:'',midi:'',libre:{dir:'up',a:100,n:2,bpm:60,delay:0}};
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const theme=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme;else delete document.documentElement.dataset.theme};theme();
@@ -230,6 +233,14 @@ function model(L,b){
  let f=(b-vs)*L.n;if(S.ph==='haut'&&L.dir==='up'){if(f<1)return W*shapeU(f/2);f=f-.5}
  const u=shapeU(f);return L.dir==='bend'?-W*u:W*u;
 }
+
+// À tour de rôle : le modèle joue les mesures 1 et 3, l'élève les mesures 2 et 4, en l'imitant.
+let MODE='try';
+const Wtour=(L,m)=>L.aa?L.aa[(m>>1)*2]:L.a;
+const vsTour=L=>L.dir==='bend'?1:(L.delay?2:0);
+function M(L,b){if(MODE!=='tour')return model(L,b);const m=Math.min(3,Math.floor(b/4));return model(Object.assign({},L,{aa:null,a:Wtour(L,m),delay:L.delay?2:0}),b-4*m)}
+const wTarget=(L,t)=>{const b=t/P(L);return MODE==='tour'?Wtour(L,Math.min(3,Math.floor(b/4))):Wof(L,b)};
+function segments(L){const p=P(L);if(MODE==='tour')return [1,3].map(m=>[(m*4+vsTour(L)+.5)*p,(m+1)*4*p]);return [[(vStart(L)+.5)*p,BEATS*p]]}
 
 // ---------- interface ----------
 function fillLevels(){
@@ -290,12 +301,12 @@ let ac=null,mic=null,an=null,buf=null;
 function actx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});if(ac.state==='suspended')ac.resume();return ac}
 function click(t,acc){if(S.click!=='son')return;const a=actx(),o=a.createOscillator(),g=a.createGain();o.frequency.value=acc?1600:1100;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.06)}
 let modelNodes=[];
-function playModel(t0,L,beats){
+function playModel(t0,L,beats,fn){
  const a=actx(),p=P(L),f0=440*2**((S.note[S.inst]-69)/12);
  const o=a.createOscillator(),o2=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();
  o.type='sawtooth';o2.type='triangle';o.frequency.value=f0;o2.frequency.value=f0;fl.type='lowpass';fl.frequency.value=S.inst==='chant'?1400:2200;fl.Q.value=1.2;
  const vol=S.vol/100*.22;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.03);g.gain.setValueAtTime(vol,t0+beats*p-.08);g.gain.exponentialRampToValueAtTime(.0001,t0+beats*p);
- const N=Math.ceil(beats*p*200),curve=new Float32Array(N);for(let i=0;i<N;i++)curve[i]=model(L,i/200/p);
+ const N=Math.ceil(beats*p*200),curve=new Float32Array(N);for(let i=0;i<N;i++)curve[i]=fn(i/200/p);
  o.detune.setValueCurveAtTime(curve,t0,beats*p);o2.detune.setValueCurveAtTime(curve,t0,beats*p);
  o.connect(fl);o2.connect(fl);fl.connect(g).connect(a.destination);o.start(t0);o2.start(t0);o.stop(t0+beats*p+.05);o2.stop(t0+beats*p+.05);
  modelNodes.push(o,o2);
@@ -327,16 +338,16 @@ let fPrev=0;
 let state='',T0=0,raf=0,track=[],stopT=0,timers=[];
 function msg(t){$('msg').textContent=t}
 function stopAll(){state='';cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];modelNodes.forEach(n=>{try{n.stop()}catch(e){}});modelNodes=[];setBtns();dots(-1)}
-function setBtns(){const busy=!!state;$('bStop').classList.toggle('hid',!busy);['bListen','bTry','bWith'].forEach(id=>$(id).disabled=busy);$('lvl').disabled=busy;$('note').disabled=busy}
+function setBtns(){const busy=!!state;$('bStop').classList.toggle('hid',!busy);['bListen','bTry','bTour','bWith'].forEach(id=>$(id).disabled=busy);if(!S.casque)$('bWith').disabled=true;$('bWith').title=S.casque?'':'Avec des écouteurs seulement (voir Réglages)';$('lvl').disabled=busy;$('note').disabled=busy}
 function dots(i){document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}
 function schedBeats(t0,n,first){const a=actx(),p=P(level());for(let k=0;k<n;k++){const t=t0+k*p;click(t,(k+first)%4===0);timers.push(setTimeout(()=>dots((k+first)%4),Math.max(0,(t-a.currentTime)*1000)))}}
 async function start(kind){
  const L=level();if(kind!=='listen'&&!(await openMic()))return;
- const a=actx(),p=P(L);stopAll();state=kind;setBtns();$('res').classList.add('hid');
- msg(kind==='listen'?'Écoute le modèle.':'Une mesure pour rien, puis tiens la note jusqu\'à la fin de la 4e mesure.');
+ const a=actx(),p=P(L);stopAll();state=kind;MODE=kind==='tour'?'tour':'try';setBtns();$('res').classList.add('hid');
+ msg(kind==='listen'?'Écoute le modèle.':kind==='tour'?'Après une mesure pour rien : le modèle joue la 1re mesure, toi la 2e, le modèle la 3e, toi la 4e. Rejoue ta note au début de chacune de tes mesures.':'Une mesure pour rien, puis tiens la note jusqu\'à la fin de la 4e mesure.');
  const c0=a.currentTime+.15;T0=c0+COUNT*p;stopT=T0+BEATS*p;
  schedBeats(c0,COUNT+BEATS,0);
- if(kind!=='try')playModel(T0,L,BEATS);
+ if(kind==='tour'){playModel(T0,L,4,b=>M(L,b));playModel(T0+8*p,L,4,b=>M(L,8+b))}else if(kind!=='try')playModel(T0,L,BEATS,b=>model(L,b));
  track=[];drawStatic();
  const loop=()=>{if(!state)return;const now=a.currentTime;
   if(an&&kind!=='listen'&&now>=T0-.05){an.getFloatTimeDomainData(buf);const sr=a.sampleRate,N=buf.length;
@@ -350,7 +361,7 @@ async function start(kind){
 function finish(kind){const L=level();state='';cancelAnimationFrame(raf);setBtns();dots(-1);
  if(kind==='listen'){msg('À toi : lance un essai au micro.');return}
  const r=analyse(L);drawLive(L,r);showRes(L,r);}
-$('bListen').onclick=()=>start('listen');$('bTry').onclick=()=>start('try');$('bWith').onclick=()=>start('with');
+$('bListen').onclick=()=>start('listen');$('bTry').onclick=()=>start('try');$('bTour').onclick=()=>start('tour');$('bWith').onclick=()=>{if(S.casque)start('with')};
 $('bStop').onclick=()=>{stopAll();msg('Essai arrêté.')};
 
 // ---------- analyse ----------
@@ -358,8 +369,8 @@ $('bStop').onclick=()=>{stopAll();msg('Essai arrêté.')};
 function refOf(L,vals){const s=vals.filter(v=>!isNaN(v)).sort((a,b)=>a-b);if(s.length<10)return NaN;const q=x=>s[Math.min(s.length-1,Math.floor(x*s.length))];
  const v=L.dir==='up'?q(.08):L.dir==='bend'?q(.92):q(.5);return Math.round(v/100)*100}
 function analyse(L){
- const p=P(L),vs=vStart(L),t1=(vs+.5)*p;
- const pts=track.filter(x=>x[0]>=t1&&!isNaN(x[1]));
+ const p=P(L),SEG=segments(L),segOf=t=>SEG.findIndex(([a,b])=>t>=a&&t<=b);
+ const pts=track.filter(x=>segOf(x[0])>=0&&!isNaN(x[1]));
  if(pts.length<20)return {err:"Je n'ai presque rien entendu. Joue plus fort ou rapproche le téléphone, avec un son clair, et tiens la note jusqu'au bout."};
  // nettoyage : sauts d'octave et valeurs isolées
  const med=pts.map(x=>x[1]).sort((a,b)=>a-b)[pts.length>>1];
@@ -367,7 +378,7 @@ function analyse(L){
  const ref=refOf(L,P2.map(x=>x[1]));
  // rééchantillonnage régulier (100 par seconde) avec interpolation des petits trous, puis léger lissage
  const dt=.005,T=[],C=[];let j=0;
- for(let t=P2[0][0];t<=P2[P2.length-1][0];t+=dt){while(j<P2.length-2&&P2[j+1][0]<t)j++;const A=P2[j],B=P2[j+1];if(!B)break;if(B[0]-A[0]>.12){T.push(t);C.push(NaN);continue}const w=(t-A[0])/Math.max(1e-6,B[0]-A[0]);T.push(t);C.push(A[1]+(B[1]-A[1])*Math.min(1,Math.max(0,w))-ref)}
+ for(let t=P2[0][0];t<=P2[P2.length-1][0];t+=dt){while(j<P2.length-2&&P2[j+1][0]<t)j++;const A=P2[j],B=P2[j+1];if(!B)break;if(B[0]-A[0]>.12||segOf(t)<0){T.push(t);C.push(NaN);continue}const w=(t-A[0])/Math.max(1e-6,B[0]-A[0]);T.push(t);C.push(A[1]+(B[1]-A[1])*Math.min(1,Math.max(0,w))-ref)}
  const Cs=C.map((v,i)=>{const a=C[i-1],b=C[i+1];if(a===undefined||b===undefined||isNaN(a)||isNaN(b)||isNaN(v))return v;return Math.abs(v-a)>40&&Math.abs(v-b)>40?(a+b)/2:v});// on enlève seulement les points isolés, sans aplatir les sommets
  const per=p/L.n,minD=Math.max(3,Math.round(per*.5/dt)),Wt=L.aa?Math.min(...L.aa):L.a,prom=Math.max(10,Wt*.3);
  const ext=(sgn)=>{const out=[];for(let i=1;i<Cs.length-1;i++){const v=sgn*Cs[i];if(isNaN(v))continue;let ok=true;for(let k=Math.max(0,i-minD);k<=Math.min(Cs.length-1,i+minD);k++){if(k!==i&&(sgn*Cs[k]>v||(k<i&&sgn*Cs[k]===v))){ok=false;break}}if(!ok)continue;
@@ -375,17 +386,20 @@ function analyse(L){
   if(v-Math.max(lo1,lo2)>=prom)out.push(i)}return out};
  const pk=ext(1),tr=ext(-1);
  if(pk.length<3)return {err:"Je n'ai pas trouvé d'oscillations régulières. Vérifie que la note tient jusqu'au bout et que le vibrato est assez large pour ce niveau."};
- const tp=pk.map(i=>T[i]),pers=tp.slice(1).map((t,i)=>t-tp[i]);
- const osc=(pk.length-1)/((tp[tp.length-1]-tp[0])/p),hz=osc/p;
+ const sg=i=>segOf(T[i]),same=(i,k)=>sg(i)===sg(k);
+ const tp=pk.map(i=>T[i]),pers=[];pk.forEach((i,q)=>{if(q&&same(i,pk[q-1]))pers.push(T[i]-T[pk[q-1]])});
+ let nO=0,dur=0;SEG.forEach((s,k)=>{const ps=pk.filter(i=>sg(i)===k);if(ps.length>1){nO+=ps.length-1;dur+=(T[ps[ps.length-1]]-T[ps[0]])/p}});
+ if(!pers.length||!dur)return {err:"Je n'ai pas trouvé d'oscillations régulières. Vérifie que la note tient jusqu'au bout de chaque mesure."};
+ const osc=nO/dur,hz=osc/p;
  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
  const cv=sd(pers)/mean(pers);
  // largeur de chaque oscillation : sommet moins la moyenne des creux voisins
- const wid=[],wt=[];pk.forEach(i=>{const l=tr.filter(k=>k<i).pop(),r=tr.find(k=>k>i),nb=[l,r].filter(k=>k!==undefined).map(k=>Cs[k]);if(nb.length){wid.push(Cs[i]-mean(nb));wt.push(Wof(L,T[i]/p))}});
+ const wid=[],wt=[];pk.forEach(i=>{const l=tr.filter(k=>k<i).pop(),r=tr.find(k=>k>i),nb=[l,r].filter(k=>k!==undefined&&same(k,i)).map(k=>Cs[k]);if(nb.length){wid.push(Cs[i]-mean(nb));wt.push(wTarget(L,T[i]))}});
  const ratios=wid.map((w,i)=>w/wt[i]);const wm=mean(wid),wr=mean(ratios),wcv=sd(wid)/(wm||1);
  // juste : guitare poussée = les creux touchent la note ; note bendée = les sommets ; voix = le centre
  const off=L.dir==='up'?mean(tr.map(k=>Cs[k])):L.dir==='bend'?mean(pk.map(k=>Cs[k])):mean(Cs.filter(v=>!isNaN(v)));
  // arrêts sur la note : part de chaque oscillation passée tout près du creux
- let stops=null;if(L.dir==='up'){const fr=[];for(let q=0;q<tr.length;q++){const k=tr[q],lvl=Cs[k],a0=pk.filter(i=>i<k).pop(),b0=pk.find(i=>i>k);if(a0===undefined||b0===undefined)continue;let n=0;for(let i=a0;i<=b0;i++)if(Math.abs(Cs[i]-lvl)<12)n++;fr.push(n/(b0-a0+1)-12/Math.max(30,(Cs[a0]+Cs[b0])/2-lvl))}if(fr.length)stops=Math.max(0,mean(fr))}
+ let stops=null;if(L.dir==='up'){const fr=[];for(let q=0;q<tr.length;q++){const k=tr[q],lvl=Cs[k],a0=pk.filter(i=>i<k).pop(),b0=pk.find(i=>i>k);if(a0===undefined||b0===undefined||!same(a0,k)||!same(b0,k))continue;let n=0;for(let i=a0;i<=b0;i++)if(Math.abs(Cs[i]-lvl)<12)n++;fr.push(n/(b0-a0+1)-12/Math.max(30,(Cs[a0]+Cs[b0])/2-lvl))}if(fr.length)stops=Math.max(0,mean(fr))}
  // calage : les sommets tombent-ils toujours au même endroit du temps ?
  let re=0,im=0;tp.forEach(t=>{const ph=2*Math.PI*((t/p*L.n)%1);re+=Math.cos(ph);im+=Math.sin(ph)});const R=Math.hypot(re,im)/tp.length;
  const sc=x=>Math.round(100*Math.max(0,Math.min(1,x)));
@@ -393,7 +407,7 @@ function analyse(L){
   {k:'Débit',v:`${osc.toFixed(1).replace('.',',')} par temps (visé : ${L.n})`,s:sc(1-Math.abs(osc/L.n-1)/.35),
    tip:osc<L.n?'Tu oscilles trop lentement : le mouvement est peut-être trop large ou trop crispé. Fais un geste plus petit.':'Tu oscilles trop vite : calme le geste et cale le sommet sur les subdivisions.'},
   {k:'Régularité',v:`écart d'une oscillation à l'autre : ${Math.round(cv*100)} %`,s:sc(1-cv/.3),tip:'Les oscillations n\'ont pas toutes la même durée : compte les subdivisions à voix basse (« 1 ti ke ta »).'},
-  {k:'Largeur',v:`${Math.round(wm)} cents en moyenne (visé : ${L.aa?L.aa.join(', '):Wt})`,s:sc(1-Math.abs(wr-1)/.6),tip:wr>1?'Le vibrato est trop large : fais un geste plus petit, surtout en haut du manche.':'Le vibrato est trop étroit : va chercher le haut de l\'oscillation.'},
+  {k:'Largeur',v:`${Math.round(wm)} cents en moyenne (visé : ${MODE==='tour'?[...new Set(wt)].join(', '):L.aa?L.aa.join(', '):Wt})`,s:sc(1-Math.abs(wr-1)/.6),tip:wr>1?'Le vibrato est trop large : fais un geste plus petit, surtout en haut du manche.':'Le vibrato est trop étroit : va chercher le haut de l\'oscillation.'},
   {k:'Largeur stable',v:`variation : ${Math.round(wcv*100)} %`,s:sc(1-wcv/.45),tip:'La largeur change en cours de note : garde la même amplitude jusqu\'à la dernière oscillation.'},
   {k:L.dir==='both'?'Centrage':L.dir==='bend'?'Sommet juste':'Retour à la note',v:L.dir==='both'?`centre à ${Math.round(off)} cents de la note`:L.dir==='bend'?`sommets à ${Math.round(off)} cents de la note bendée`:`creux à ${Math.round(off)} cents de la note`,s:sc(1-Math.abs(off)/40),
    tip:L.dir==='both'?'L\'oscillation n\'est pas centrée : la note paraît trop haute ou trop basse. Écoute le centre.':L.dir==='bend'?'Le sommet n\'est pas juste : la note bendée doit être exacte, c\'est elle que l\'oreille entend.':'Tu ne reviens pas jusqu\'à la note : pense le vibrato comme un retour à la note.'},
@@ -431,25 +445,26 @@ function drawLive(L,r){
  const g=ctx2,{p,X,Y,lo,hi}=frame(L);g.clearRect(0,0,CW,CH);
  const ink=css('--ink'),mut=css('--mut'),line=css('--line'),zone=css('--zone'),cur=css('--cur');
  // zone visée, mesure par mesure
- for(let m=0;m<4;m++){const W=Wof(L,m*4+.1);let a,b;if(L.dir==='up'){a=0;b=W}else if(L.dir==='bend'){a=-W;b=0}else{a=-W/2;b=W/2}
-  const x0=Math.max(X(m*4),X(Math.min(vStart(L),m*4+4)));g.fillStyle=zone;g.fillRect(x0,Y(b),X(m*4+4)-x0,Y(a)-Y(b))}
+ for(let m=0;m<4;m++){if(MODE==='tour'&&!(m%2))continue;const W=MODE==='tour'?Wtour(L,m):Wof(L,m*4+.1);let a,b;if(L.dir==='up'){a=0;b=W}else if(L.dir==='bend'){a=-W;b=0}else{a=-W/2;b=W/2}
+  const x0=MODE==='tour'?X(m*4+vsTour(L)):Math.max(X(m*4),X(Math.min(vStart(L),m*4+4)));g.fillStyle=zone;g.fillRect(x0,Y(b),X(m*4+4)-x0,Y(a)-Y(b))}
  // temps et mesures
  g.font='11px system-ui';g.fillStyle=mut;g.textAlign='center';
- for(let k=0;k<=BEATS;k++){g.strokeStyle=line;g.lineWidth=k%4?1:2;g.beginPath();g.moveTo(X(k),6);g.lineTo(X(k),CH-20);g.stroke();if(k<BEATS&&k%4===0)g.fillText('mes. '+(k/4+1),X(k+2),CH-6)}
+ for(let k=0;k<=BEATS;k++){g.strokeStyle=line;g.lineWidth=k%4?1:2;g.beginPath();g.moveTo(X(k),6);g.lineTo(X(k),CH-20);g.stroke();if(k<BEATS&&k%4===0)g.fillText(MODE==='tour'?(k%8?'toi':'modèle'):'mes. '+(k/4+1),X(k+2),CH-6)}
  // graduations
  g.textAlign='right';[-200,-100,0,100,200].forEach(c=>{if(c<lo||c>hi)return;g.fillStyle=mut;g.fillText(c===0?'note':(c>0?'+':'−')+(c===100||c===-100?'½':'1')+' t',30,Y(c)+4);if(c){g.strokeStyle=line;g.setLineDash([2,4]);g.beginPath();g.moveTo(34,Y(c));g.lineTo(CW-10,Y(c));g.stroke();g.setLineDash([])}});
  g.strokeStyle=ink;g.lineWidth=2;g.beginPath();g.moveTo(34,Y(0));g.lineTo(CW-10,Y(0));g.stroke();
  // modèle
- g.strokeStyle=mut;g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();for(let i=0;i<=600;i++){const b=i/600*BEATS,c=Math.max(lo,Math.min(hi,model(L,b)));i?g.lineTo(X(b),Y(c)):g.moveTo(X(b),Y(c))}g.stroke();g.setLineDash([]);
+ g.strokeStyle=mut;g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();for(let i=0;i<=600;i++){const b=i/600*BEATS,c=Math.max(lo,Math.min(hi,M(L,b)));i?g.lineTo(X(b),Y(c)):g.moveTo(X(b),Y(c))}g.stroke();g.setLineDash([]);
  // toi
- if(track.length){let ref=r&&r.ref;if(!ref){const vals=track.map(x=>x[1]).filter(v=>!isNaN(v));ref=refOf(L,vals.slice(-150))}
+ if(track.length){let ref=r&&r.ref;if(!ref){const vals=track.filter(x=>MODE!=='tour'||(x[0]/p>=4&&x[0]/p<8)||x[0]/p>=12).map(x=>x[1]).filter(v=>!isNaN(v));ref=refOf(L,vals.slice(-150))}
   if(!isNaN(ref)){g.strokeStyle=cur;g.lineWidth=2.4;g.beginPath();let pen=false,last=null;
-   for(const [t,v] of track){if(isNaN(v)||Math.abs(v-ref)>600||(last&&t-last>.12)){pen=false;last=null;continue}const c=Math.max(lo,Math.min(hi,v-ref));pen?g.lineTo(X(t/p),Y(c)):g.moveTo(X(t/p),Y(c));pen=true;last=t}g.stroke()}}
+   const inSeg=MODE==='tour'?(t=>{const b=t/p;return b>=4&&b<8||b>=12}):(()=>true);
+   for(const [t,v] of track){if(isNaN(v)||!inSeg(t)||Math.abs(v-ref)>600||(last&&t-last>.12)){pen=false;last=null;continue}const c=Math.max(lo,Math.min(hi,v-ref));pen?g.lineTo(X(t/p),Y(c)):g.moveTo(X(t/p),Y(c));pen=true;last=t}g.stroke()}}
 }
 
 // ---------- contrôles ----------
-document.querySelectorAll('#inst button').forEach(b=>b.onclick=()=>{if(state)return;S.inst=b.dataset.i;save();fillLevels();render();$('res').classList.add('hid');track=[];drawStatic()});
-$('lvl').onchange=()=>{S.lvl[S.inst]=+$('lvl').value;save();track=[];$('res').classList.add('hid');render()};
+document.querySelectorAll('#inst button').forEach(b=>b.onclick=()=>{if(state)return;S.inst=b.dataset.i;save();fillLevels();MODE='try';track=[];render();$('res').classList.add('hid');drawStatic()});
+$('lvl').onchange=()=>{S.lvl[S.inst]=+$('lvl').value;save();track=[];MODE='try';$('res').classList.add('hid');render()};
 $('note').onchange=()=>{S.note[S.inst]=+$('note').value;save();render()};
 const lib=()=>{S.libre={dir:$('lDir').value,a:+$('lA').value,n:+$('lN').value,bpm:+$('lT').value,delay:+$('lD').value,bend:200};save();render()};
 ['lDir','lA','lN','lT','lD'].forEach(id=>$(id).oninput=lib);
@@ -457,7 +472,8 @@ $('rClick').onchange=()=>{S.click=$('rClick').value;save()};$('rPh').onchange=()
 $('rShape').onchange=()=>{S.shape=$('rShape').value;save();render()};$('rVol').oninput=()=>{S.vol=+$('rVol').value;save()};
 $('rTheme').onchange=()=>{S.theme=$('rTheme').value;save();theme();drawStatic()};
 $('rReset').onclick=()=>{S.best={};S.pass={};save();fillLevels();render()};
-function rReglages(){$('rClick').value=S.click;$('rPh').value=S.ph;$('rShape').value=S.shape;$('rVol').value=S.vol;$('rTheme').value=S.theme;$('mTxt').textContent=S.midi?'Commande assignée.':'Aucune commande assignée.'}
+$('rCasque').onchange=()=>{S.casque=$('rCasque').checked;save();setBtns()};
+function rReglages(){$('rCasque').checked=!!S.casque;$('rClick').value=S.click;$('rPh').value=S.ph;$('rShape').value=S.shape;$('rVol').value=S.vol;$('rTheme').value=S.theme;$('mTxt').textContent=S.midi?'Commande assignée.':'Aucune commande assignée.'}
 
 // MIDI
 let learn=false,midiOn=false;
@@ -482,7 +498,7 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
  document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(v==='exercices'){sizeCv();render()}if(v==='reglages')rReglages();if(v==='partager')rPartager()}
 addEventListener('hashchange',route);
-fillLevels();route();
+fillLevels();setBtns();route();
 }
 </script>
 </body>

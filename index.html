@@ -105,6 +105,7 @@ footer{padding:10px 0 40px;font-size:13px}
   <div class="row">
    <button id="bListen">Écouter le modèle</button>
    <button class="go" id="bTry">Essai au micro</button>
+   <button id="bLoop">Pratique en continu</button>
    <button id="bTour">À tour de rôle</button>
    <button id="bWith">Jouer avec le modèle</button>
    <button id="bStop" class="hid">Arrêter</button>
@@ -159,7 +160,7 @@ footer{padding:10px 0 40px;font-size:13px}
  <div class="card grid"><h2 style="font-size:22px">Installer l'appli</h2><button class="go hid" id="install">Installer l'appli</button><p class="mut sm" style="margin:0">Sur iPhone ou iPad : bouton Partager du navigateur, puis « Sur l'écran d'accueil ». Sur Android : menu du navigateur, puis « Installer l'application ».</p></div>
 </div></section>
 </main>
-<footer class="wrap mut">© Mickael Le Van · tous droits réservés · <span id="appver">version 2</span> · Le son du micro est analysé sur ton appareil et n'est ni enregistré ni envoyé.</footer>
+<footer class="wrap mut">© Mickael Le Van · tous droits réservés · <span id="appver">version 3</span> · Le son du micro est analysé sur ton appareil et n'est ni enregistré ni envoyé.</footer>
 
 <script src="lib/glyphes.js"></script>
 <script>
@@ -172,6 +173,7 @@ const nomNote=m=>NOMS[((m%12)+12)%12]+(Math.floor(m/12)-2); // convention franç
 const DEB={1:'noires, « 1 »',2:'croches, « 1 ti »',3:'triolets, « 1 ti ti »',4:'doubles croches, « 1 ti ke ta »'};
 const amp=c=>c===50?'un quart de ton':c===100?'un demi-ton':c===200?'un ton':c===150?'trois quarts de ton':c+' cents';
 
+let MODE='try';
 // ---------- niveaux ----------
 // a : amplitude totale en cents (100 = demi-ton) ; aa : une amplitude par mesure ; n : oscillations par temps
 // dir : up (de la note vers le haut), bend (note bendée, oscillation vers le bas), both (de part et d'autre : la voix)
@@ -217,7 +219,7 @@ const theme=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme;else 
 function level(){const i=S.lvl[S.inst];if(i<0)return Object.assign({libre:1},S.libre);return Object.assign({dir:'up'},NIV[S.inst][i])}
 const P=L=>60/L.bpm;
 const BEATS=16,COUNT=4;
-const Wof=(L,b)=>L.aa?L.aa[Math.min(3,Math.max(0,Math.floor(b/4)))]:L.a;
+const Wof=(L,b)=>L.aa?L.aa[MODE==='loop'?Math.floor(Math.max(0,b)/4)%4:Math.min(3,Math.max(0,Math.floor(b/4)))]:L.a;
 const vStart=L=>L.dir==='bend'?Math.max(1,L.delay||0):(L.delay||0);
 
 // forme du modèle, en cents par rapport à la note juste, au temps b (en temps de métronome)
@@ -235,7 +237,6 @@ function model(L,b){
 }
 
 // À tour de rôle : le modèle joue les mesures 1 et 3, l'élève les mesures 2 et 4, en l'imitant.
-let MODE='try';
 const Wtour=(L,m)=>L.aa?L.aa[(m>>1)*2]:L.a;
 const vsTour=L=>L.dir==='bend'?1:(L.delay?2:0);
 function M(L,b){if(MODE!=='tour')return model(L,b);const m=Math.min(3,Math.floor(b/4));return model(Object.assign({},L,{aa:null,a:Wtour(L,m),delay:L.delay?2:0}),b-4*m)}
@@ -338,9 +339,31 @@ let fPrev=0;
 let state='',T0=0,raf=0,track=[],stopT=0,timers=[];
 function msg(t){$('msg').textContent=t}
 function stopAll(){state='';cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[];modelNodes.forEach(n=>{try{n.stop()}catch(e){}});modelNodes=[];setBtns();dots(-1)}
-function setBtns(){const busy=!!state;$('bStop').classList.toggle('hid',!busy);['bListen','bTry','bTour','bWith'].forEach(id=>$(id).disabled=busy);if(!S.casque)$('bWith').disabled=true;$('bWith').title=S.casque?'':'Avec des écouteurs seulement (voir Réglages)';$('lvl').disabled=busy;$('note').disabled=busy}
+function setBtns(){const busy=!!state;$('bStop').classList.toggle('hid',!busy);['bListen','bTry','bLoop','bTour','bWith'].forEach(id=>$(id).disabled=busy);if(!S.casque)$('bWith').disabled=true;$('bWith').title=S.casque?'':'Avec des écouteurs seulement (voir Réglages)';$('lvl').disabled=busy;$('note').disabled=busy}
 function dots(i){document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}
 function schedBeats(t0,n,first){const a=actx(),p=P(level());for(let k=0;k<n;k++){const t=t0+k*p;click(t,(k+first)%4===0);timers.push(setTimeout(()=>dots((k+first)%4),Math.max(0,(t-a.currentTime)*1000)))}}
+// Pratique en continu : le modèle et le métronome tournent jusqu'à « Arrêter ». Sans écouteurs, le micro reste coupé.
+async function startLoop(){
+ const L=level();const mic=S.casque&&(await openMic());
+ const a=actx(),p=P(L),blk=BEATS*p;stopAll();state='loop';MODE='loop';setBtns();$('res').classList.add('hid');
+ msg(mic?'Joue avec le modèle aussi longtemps que tu veux. La courbe repart à chaque cycle de 4 mesures.':'Joue avec le modèle aussi longtemps que tu veux. Sans écouteurs, le micro reste coupé : coche « J\'utilise des écouteurs » dans Réglages pour voir ta courbe.');
+ const c0=a.currentTime+.15;T0=c0+COUNT*p;schedBeats(c0,COUNT,0);
+ const f0=440*2**((S.note[S.inst]-69)/12),o=a.createOscillator(),o2=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();
+ o.type='sawtooth';o2.type='triangle';o.frequency.value=f0;o2.frequency.value=f0;fl.type='lowpass';fl.frequency.value=S.inst==='chant'?1400:2200;fl.Q.value=1.2;
+ const vol=S.vol/100*.22;g.gain.setValueAtTime(.0001,T0);g.gain.exponentialRampToValueAtTime(vol,T0+.03);
+ o.connect(fl);o2.connect(fl);fl.connect(g).connect(a.destination);o.start(T0);o2.start(T0);modelNodes.push(o,o2);
+ let k=0;const sched=()=>{while(state==='loop'&&T0+k*blk<a.currentTime+2){const t=T0+k*blk,N=Math.ceil(blk*200),cu=new Float32Array(N);
+   for(let i=0;i<N;i++)cu[i]=model(L,k*BEATS+i/200/p);o.detune.setValueCurveAtTime(cu,t,blk-.002);o2.detune.setValueCurveAtTime(cu,t,blk-.002);schedBeats(t,BEATS,0);k++}};
+ sched();timers.push(setInterval(sched,250));
+ track=[];let cur=-1;drawStatic();
+ const loop=()=>{if(state!=='loop')return;const now=a.currentTime,kb=Math.floor((now-T0)/blk);
+  if(kb!==cur&&kb>=0){cur=kb;track=[]}
+  if(mic&&an&&now>=T0){an.getFloatTimeDomainData(buf);const sr=a.sampleRate,Nb=buf.length;
+   for(const back of [512,256,0]){let r=yin(buf,sr,Nb-back,fPrev);if(!r.f&&fPrev)r=yin(buf,sr,Nb-back,0);fPrev=r.f||0;
+    const tt=now-T0-cur*blk-(back+r.c)/sr;if(tt>=0&&tt<=blk&&(!track.length||tt>track[track.length-1][0]))track.push([tt,r.f?1200*Math.log2(r.f/440)+6900:NaN])}}
+  drawLive(L);raf=requestAnimationFrame(loop)};
+ raf=requestAnimationFrame(loop);
+}
 async function start(kind){
  const L=level();if(kind!=='listen'&&!(await openMic()))return;
  const a=actx(),p=P(L);stopAll();state=kind;MODE=kind==='tour'?'tour':'try';setBtns();$('res').classList.add('hid');
@@ -361,7 +384,7 @@ async function start(kind){
 function finish(kind){const L=level();state='';cancelAnimationFrame(raf);setBtns();dots(-1);
  if(kind==='listen'){msg('À toi : lance un essai au micro.');return}
  const r=analyse(L);drawLive(L,r);showRes(L,r);}
-$('bListen').onclick=()=>start('listen');$('bTry').onclick=()=>start('try');$('bTour').onclick=()=>start('tour');$('bWith').onclick=()=>{if(S.casque)start('with')};
+$('bListen').onclick=()=>start('listen');$('bTry').onclick=()=>start('try');$('bTour').onclick=()=>start('tour');$('bLoop').onclick=startLoop;$('bWith').onclick=()=>{if(S.casque)start('with')};
 $('bStop').onclick=()=>{stopAll();msg('Essai arrêté.')};
 
 // ---------- analyse ----------
